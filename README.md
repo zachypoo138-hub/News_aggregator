@@ -14,7 +14,7 @@ An offline-first news aggregator that pulls from Iranian, Russian, Chinese, US i
 
 ```bash
 # Clone the repo
-git clone https://github.com/YOUR_USERNAME/news-aggregator.git
+git clone https://github.com/zachypoo138-hub/irannews.git
 cd news-aggregator
 
 # Create virtual environment
