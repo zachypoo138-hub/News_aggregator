@@ -1,0 +1,53 @@
+#!/bin/bash
+# Initialize git repository
+git init
+
+# Create a .gitignore file (important for Python projects)
+cat > .gitignore << 'EOF'
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Virtual Environment
+venv/
+env/
+
+# Generated files
+*.html
+!offline_digest.html  # Keep the actual output? Your call
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Sensitive
+config.local.py
+*.key
+*.pem
+EOF
+
+# Add all files
+git add .
+
+# Make initial commit
+git commit -m "Initial commit: Full-spectrum news aggregator with offline digest
+
+- 5 sources: Press TV (Iran), Al-Monitor, The Intercept, RT (Russia), Xinhua (China)
+- Full article extraction for offline reading
+- Balanced article fetching (8 per source)
+- Clickable source filters
+- Generates self-contained HTML digest"
