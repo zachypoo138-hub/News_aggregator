@@ -1,0 +1,178 @@
+import os
+from datetime import datetime
+
+class SGNL9Styler:
+    def __init__(self, output_file="sgnl9_briefing.html"):
+        self.output_file = output_file
+        self.zones = ['Western', 'Eurasia', 'Mideast']
+        self.bg_color = "#fdfbf7"  # Warm cream for eye-strain reduction
+        self.accent = "#a32a2a"    # Deep red accent
+        self.text_color = "#1a1a1a"
+
+    def generate(self, articles):
+        """Main entry point to bake the HTML file"""
+        html = self._build_header()
+        html += self._build_nav()
+        
+        html += '<div class="content-wrapper">'
+        for zone in self.zones:
+            zone_articles = [a for a in articles if a['zone'].title() == zone]
+            is_active = (zone == 'Western') # Default to Western tab
+            html += self._build_zone(zone, zone_articles, is_active)
+        html += '</div>'
+        
+        html += self._build_footer()
+        
+        with open(self.output_file, 'w', encoding='utf-8') as f:
+            f.write(html)
+        
+        return os.path.abspath(self.output_file)
+
+    def _build_header(self):
+        return f"""
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>SGNL-9 // {datetime.now().strftime('%d %b %Y')}</title>
+            <style>
+                :root {{
+                    --bg: {self.bg_color};
+                    --text: {self.text_color};
+                    --accent: {self.accent};
+                    --dim: #666;
+                }}
+                body {{
+                    font-family: 'Georgia', serif;
+                    background: var(--bg);
+                    color: var(--text);
+                    line-height: 1.6;
+                    margin: 0;
+                    padding: 0;
+                }}
+                .header {{
+                    padding: 40px 20px;
+                    text-align: center;
+                    border-bottom: 2px solid var(--text);
+                    background: #fff;
+                }}
+                .logo {{
+                    font-size: 3rem;
+                    font-weight: 900;
+                    letter-spacing: -2px;
+                    margin: 0;
+                }}
+                .nav-bar {{
+                    display: flex;
+                    justify-content: center;
+                    background: var(--text);
+                    position: sticky;
+                    top: 0;
+                    z-index: 100;
+                }}
+                .nav-btn {{
+                    padding: 15px 25px;
+                    color: #fff;
+                    text-decoration: none;
+                    font-size: 0.9rem;
+                    text-transform: uppercase;
+                    cursor: pointer;
+                    border: none;
+                    background: none;
+                }}
+                .nav-btn.active {{
+                    background: var(--accent);
+                }}
+                .content-wrapper {{ max-width: 800px; margin: 0 auto; padding: 20px; }}
+                .zone-content {{ display: none; }}
+                .zone-content.active {{ display: block; }}
+                .entry {{
+                    margin-bottom: 40px;
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid #ddd;
+                }}
+                .entry-meta {{ font-size: 0.8rem; color: var(--dim); text-transform: uppercase; }}
+                .entry-title {{ font-size: 1.8rem; font-weight: bold; margin: 10px 0; }}
+                .entry-body {{ 
+                    font-size: 1.1rem; 
+                    background: #fff; 
+                    padding: 30px; 
+                    border-left: 4px solid var(--accent);
+                    margin: 20px 0;
+                    white-space: pre-wrap;
+                }}
+                a {{ color: var(--accent); }}
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <p style="margin:0; letter-spacing: 5px;">OFFLINE INTELLIGENCE SYSTEM</p>
+                <h1 class="logo">SGNL-9</h1>
+                <p>Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}</p>
+            </div>
+        """
+
+    def _build_nav(self):
+        nav = '<div class="nav-bar">'
+        for zone in self.zones:
+            active_class = "active" if zone == 'Western' else ""
+            nav += f'<button class="nav-btn {active_class}" onclick="showZone(\'{zone}\', this)">{zone}</button>'
+        nav += '</div>'
+        return nav
+
+    def _build_zone(self, zone, articles, active):
+        content = f'<div id="{zone}" class="zone-content {"active" if active else ""}">'
+        if not articles:
+            content += '<p style="text-align:center; padding:100px; color:var(--dim);">ZERO SIGNAL DETECTED</p>'
+        else:
+            for i, a in enumerate(articles):
+                art_id = f"{zone}_{i}"
+                content += f"""
+                <div class="entry">
+                    <div class="entry-meta">
+                        {a['source']} // {a['zone']}
+                        <span class="entry-date">{a.get('pub_date', 'RECENT')}</span>
+                    </div>
+                    <div class="entry-title">{a['title']}</div>
+                    
+                    <div id="body_{art_id}" class="entry-body" style="display:none;">
+                        {a['content']}
+                        <div style="margin-top:20px; border-top: 1px solid #eee; padding-top: 10px;">
+                            <a href="javascript:toggleArt('{art_id}')" style="font-weight:bold;">[ CLOSE ARTICLE ]</a>
+                        </div>
+                    </div>
+
+                    <div id="link_{art_id}" style="margin-top:10px;">
+                        <a href="javascript:toggleArt('{art_id}')" style="font-weight:bold;">[ READ FULL ARTICLE ]</a>
+                        <span style="margin-left:15px;"><a href="{a['link']}" target="_blank">Source ↗</a></span>
+                    </div>
+                </div>"""
+        content += '</div>'
+        return content
+
+    def _build_footer(self):
+        return """
+            <script>
+                function showZone(zoneId, btn) {
+                    document.querySelectorAll('.zone-content').forEach(z => z.classList.remove('active'));
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    document.getElementById(zoneId).classList.add('active');
+                    btn.classList.add('active');
+                    window.scrollTo(0,0);
+                }
+                function toggleArt(id) {
+                    var body = document.getElementById('body_' + id);
+                    var link = document.getElementById('link_' + id);
+                    if (body.style.display === 'none') {
+                        body.style.display = 'block';
+                        link.style.display = 'none';
+                    } else {
+                        body.style.display = 'none';
+                        link.style.display = 'block';
+                    }
+                }
+            </script>
+        </body>
+        </html>
+        """
